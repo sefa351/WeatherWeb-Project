@@ -1,0 +1,94 @@
+﻿@{
+    ViewData["Title"] = "Hava Durumu";
+
+    // Arka plan rengini belirleme
+    string bgClass = "bg-default";
+
+    if (ViewBag.WeatherMain != null)
+    {
+        string weatherState = ViewBag.WeatherMain.ToString().ToLower();
+        switch (weatherState)
+        {
+            case "clear": bgClass = "bg-clear"; break;     // Güneşli
+            case "clouds": bgClass = "bg-clouds"; break;   // Bulutlu
+            case "rain":
+            case "drizzle":
+            case "thunderstorm": bgClass = "bg-rain"; break; // Yağmurlu
+            case "snow": bgClass = "bg-snow"; break;       // Karlı
+            default: bgClass = "bg-default"; break;
+        }
+    }
+}
+
+<script>
+    document.body.className = '@bgClass';
+</script>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <div class="card shadow-lg rounded-4" style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px);">
+                <div class="card-body p-4">
+
+                    <h3 class="text-center mb-4">🌤️ Hava Durumu</h3>
+
+                    <form method="post" class="d-flex gap-2">
+                        <input type="text" name="city" class="form-control" placeholder="Şehir gir (İstanbul, Ankara...)" required />
+                        <button type="submit" class="btn btn-primary">Getir</button>
+                    </form>
+
+                    <hr />
+
+                    @if (ViewBag.Temp != null)
+                    {
+                        <div class="text-center">
+                            @if (ViewBag.Icon != null)
+                            {
+                                <img src="http://openweathermap.org/img/wn/@(ViewBag.Icon)@@2x.png" alt="weather icon" />
+                            }
+
+                            <h1 class="mt-2 display-4 fw-bold">@ViewBag.Temp</h1>
+                            <p class="text-uppercase fw-bold text-muted">@ViewBag.Desc</p>
+
+                            <div class="d-flex justify-content-center gap-3 mt-3">
+                                <span>💧 Nem: @ViewBag.Humidity</span>
+                            </div>
+                        </div>
+                    }
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger mt-3 text-center">@ViewBag.Error</div>
+                    }
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@if (ViewBag.Forecast != null)
+{
+    <div class="container mt-5">
+        <h3 class="text-center text-white mb-4" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">
+            5 Günlük Hava Tahmini
+        </h3>
+
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            @foreach (var day in ViewBag.Forecast)
+            {
+                <div class="card border-0 shadow-sm" style="width: 140px; background: rgba(255, 255, 255, 0.9); border-radius: 15px; text-align: center; padding: 15px;">
+                    <h6 class="fw-bold text-primary">@day.Date</h6>
+                    @if (day.Icon != null)
+                    {
+                        <img src="http://openweathermap.org/img/wn/@(day.Icon).png" alt="icon" width="50" />
+                    }
+                    <div class="h5 fw-bold mb-1">@day.Temp</div>
+                    <small class="text-muted" style="font-size: 0.8rem;">@day.Desc</small>
+                </div>
+            }
+        </div>
+    </div>
+}
